@@ -42,7 +42,7 @@ local os_name = vim.uv.os_uname().sysname
 
 -- Neovim has a single focus state shared across all notifiers.
 -- True by default so that no sound plays before setup() registers the autocmds.
-local is_focused = true
+-- local is_focused = true
 
 ---@type _SoundNotifierConfig
 local config = {
@@ -76,19 +76,19 @@ function M.setup(opts)
         )
     end
 
-    local focus_augroup = vim.api.nvim_create_augroup('SoundNotifier_focus', { clear = true })
-    vim.api.nvim_create_autocmd('FocusGained', {
-        group = focus_augroup,
-        callback = function()
-            is_focused = true
-        end,
-    })
-    vim.api.nvim_create_autocmd('FocusLost', {
-        group = focus_augroup,
-        callback = function()
-            is_focused = false
-        end,
-    })
+    -- local focus_augroup = vim.api.nvim_create_augroup('SoundNotifier_focus', { clear = true })
+    -- vim.api.nvim_create_autocmd('FocusGained', {
+    --     group = focus_augroup,
+    --     callback = function()
+    --         is_focused = true
+    --     end,
+    -- })
+    -- vim.api.nvim_create_autocmd('FocusLost', {
+    --     group = focus_augroup,
+    --     callback = function()
+    --         is_focused = false
+    --     end,
+    -- })
 end
 
 ---Creates new sound notifier.
@@ -118,15 +118,15 @@ function M:_play_sound()
         -- Embedded '%s' inside a string argument uses the escaped path via gsub.
         cmd[#cmd + 1] = part == '%s' and path or part:gsub('%%s', path_repl)
     end
-    vim.fn.jobstart(cmd, { detach = true })
+    vim.system(cmd)
 end
 
 ---Plays sound immediately if window is not focused.
 ---Respects throttle_ms: skips if a sound was played too recently.
 function M:notify()
-    if is_focused then
-        return
-    end
+    -- if is_focused then
+    --     return
+    -- end
     if self._throttle_ms > 0 then
         local elapsed = vim.uv.now() - self._last_played
         if elapsed < self._throttle_ms then
